@@ -1,0 +1,56 @@
+# ==========================================================================
+# TX8C126x / Keil C51 工程的 .gitignore
+# 只忽略"可重新生成"的中间件与个人界面文件；源码、工程文件、脚位文档一律入库
+# ==========================================================================
+
+# ---- 本工程的 agent 配置、工具与命令行构建产物（留在工作区，不入库）----
+.agents/
+
+# ---- Keil 编译产物（Project/Keil/Release/ 下自动生成）----
+Project/Keil/Release/Objects/
+Project/Keil/Release/Listings/
+*.obj
+*.OBJ
+*.lnp
+*.LNP
+*.__i
+*.lst
+*.LST
+*.m51
+*.M51
+*.map
+*.MAP
+*.hex
+*.HEX
+*.bin
+*.axf
+*.crf
+*.d
+*.o
+*.build_log.htm
+*.dep
+*.plg
+
+# ---- Keil 个人界面/日志（每个人的窗口布局、最近打开记录都不同）----
+*.uvgui
+*.uvgui.*
+*.uvguix.*
+TXLinkLog.txt
+
+# ---- 说明：Project.uvproj（工程本体）和 Project.uvopt（调试器/目标选项）
+#      要留在库里，否则换台电脑打开要重新配下载器。
+
+# ---- VS Code / 通用 ----
+.vscode/ipch/
+.vscode/.browse.VC.db*
+*.lnk
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+
+# 
+.agents/
+.obsidian/
+
+
