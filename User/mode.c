@@ -173,10 +173,17 @@ u16 speed_ticks(void)
  */
 void speed_faster(void)
 {
-    if (speed_level_cur > 0) {
-        speed_level_cur--;
-        speed_ticks_cur = anim_speed_ticks[speed_level_cur];
+    u8 level;
+
+    // 当前拍数若不等于整档值（例如 R7C3 的 422），先吸附到最近整档再走一档，
+    // 否则 422 -> 269 会一下跳两档。
+    speed_level_cur = ticks_to_level(speed_ticks_cur);
+    level = speed_level_cur;
+    if (level > 0) {
+        level--;
     }
+    speed_level_cur = level;
+    speed_ticks_cur = anim_speed_ticks[level];
     auto_slow_on = 0;
 }
 
@@ -185,15 +192,20 @@ void speed_faster(void)
  */
 void speed_slower(void)
 {
-    if (speed_level_cur < (ANIM_SPEED_LEVELS - 1)) {
-        speed_level_cur++;
-        speed_ticks_cur = anim_speed_ticks[speed_level_cur];
+    u8 level;
+
+    speed_level_cur = ticks_to_level(speed_ticks_cur);
+    level = speed_level_cur;
+    if (level < (ANIM_SPEED_LEVELS - 1)) {
+        level++;
     }
+    speed_level_cur = level;
+    speed_ticks_cur = anim_speed_ticks[level];
     auto_slow_on = 0;
 }
 
 /**
- * @brief 一轮播完后的处理：自动变慢模式在这里 +45 拍（封顶 1010 拍）
+ * @brief 一轮播完后的处理：自动变慢模式在这里 +103 拍（封顶 2294 拍）
  * @note  只改下一轮的拍数，不打断当前停顿；手动调过档就不再生效。
  */
 void speed_round_done(void)

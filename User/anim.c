@@ -168,6 +168,10 @@ u8 anim_level(u8 channel)
     u8 head;
     u8 dist;
 
+    if (0 == tail_frames_now) {
+        return 0; // 兜底：还没 anim_tail_set() 过，别拿 0-1 去索引淡出表
+    }
+
     if (anim_reverse) {
         channel = (u8)(PWM_CH_NUM - 1 - channel);
     }

@@ -193,10 +193,14 @@ static void param_try_save(void)
     if (param_save(&p)) { // 写后校验通过才算存成功
         param_dirty = 0;
         param_save_fail = 0;
-    } else if (param_save_fail < 3) {
-        param_save_fail++; // 失败最多重试 3 次，之后放弃（避免一直擦写 NVR）
     } else {
-        param_dirty = 0;
+        param_dirty_tick = tick_count; // 失败后重新等 1.5s 再试，避免同一停顿里连擦 4 次
+        if (param_save_fail < 3) {
+            param_save_fail++;   // 最多重试 3 次
+        } else {
+            param_dirty = 0;     // 放弃：别一直擦写 NVR
+            param_save_fail = 0; // 计数复位，之后单次瞬时失败还能再试
+        }
     }
 }
 
@@ -259,7 +263,8 @@ static void app_anim_tick(u16 elapsed_ticks)
 /**
  * @brief 执行一个按键请求（切模式 / 调拖尾 / demo 关灯）
  * @param req 请求码（MODE_REQ_xxx）
- * @note  demo 关灯后，**任意其它按键都会把灯重新点亮**（样机实测：关灯后按 R1C1 立即点亮并重播）。
+ * @note  demo 关灯后，**只有 R1C1（开）能点亮**；其余键（含 color±、mode±、speed±、bright±、模式键）
+ *        在关灯状态一律忽略（2026-12-05 用户明确要求）。
  */
 /**
  * @brief 处理"调参数"类请求（speed± / bright± / mode±）

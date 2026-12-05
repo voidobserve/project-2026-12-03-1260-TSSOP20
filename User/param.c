@@ -70,6 +70,31 @@ static void param_nvr_read(u8 *dst, u8 len)
 }
 
 /**
+ * @brief 等扇区擦除完成（带超时）
+ * @return 1 = 已完成；0 = 超时
+ * @note  实测擦除约 100ms；超时给到 4 轮 x 60000 次（约 400ms 以上），
+ *        避免超时与擦除时间同量级。
+ */
+static u8 param_wait_sector_idle(void)
+{
+    u8 tries;
+    u16 loop;
+
+    for (tries = 0; tries < 4; tries++) {
+        for (loop = 0; loop < 60000; loop++) {
+            if (FLASH_STA & FLASH_SER_FLG(0x1)) {
+                break;
+            }
+        }
+        if (FLASH_STA & FLASH_SER_FLG(0x1)) {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/**
  * @brief 擦除一个 NVR 扇区（照原厂 demo 序列）
  */
 static void param_nvr_erase(void)
@@ -80,16 +105,7 @@ static void param_nvr_erase(void)
     FLASH_PASSWORD = FLASH_PASSWORD(PARAM_NVR_PASSWORD);
     FLASH_CON = FLASH_SER_TRG(0x1);
 
-    {
-        u16 guard = 0;
-
-        while (!(FLASH_STA & FLASH_SER_FLG(0x1))) {
-            guard++;
-            if (0 == guard) { // 约 100ms 量级还没完成：放弃，交给读回校验判失败
-                break;
-            }
-        }
-    }
+    (void)param_wait_sector_idle();
     SYS_EXIT_CRITICAL();
 }
 
@@ -99,16 +115,16 @@ static void param_nvr_erase(void)
  */
 static u8 param_wait_prog_idle(void)
 {
-    u16 guard = 0;
+    u16 loop;
 
-    while (!(FLASH_STA & FLASH_PROG_FLG(0x1))) {
-        guard++;
-        if (0 == guard) {
-            return 0; // 超时：交给读回校验判失败
+    // 单字节烧录时间远小于擦除，60000 次循环（约 100ms 量级）足够
+    for (loop = 0; loop < 60000; loop++) {
+        if (FLASH_STA & FLASH_PROG_FLG(0x1)) {
+            return 1;
         }
     }
 
-    return 1;
+    return 0; // 超时：交给读回校验判失败
 }
 
 /**
